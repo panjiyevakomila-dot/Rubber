@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Reading Practice — Passage 1: Rubber</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --border: #d4d4d8;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --bad: #ef4444;
+      --bg: #f9fafb;
+      --highlight: #fef08a;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 16px;
+    }
+    .header {
+      position: sticky; top: 0; z-index: 10;
+      background: #fff; border-bottom: 1px solid var(--border);
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .brand { font-weight: 700; font-size: 1.25rem; color: var(--accent); }
+    .test-info { display: flex; align-items: center; gap: 20px; }
+    .timer { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+    .timer-controls { display: flex; align-items: center; gap: 10px; }
+    .iconbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #f9fafb; cursor: pointer; display: grid; place-items: center; transition: background 0.2s; }
+    .iconbtn:hover { background: #e5e7eb; }
+    .main { height: calc(100vh - 64px); display: flex; }
+    .panel { padding: 24px 28px 120px; overflow: auto; flex: 1; background: #fff; }
+    .resizer {
+      width: 12px;
+      background: #f3f4f6;
+      cursor: col-resize;
+      position: relative;
+      flex-shrink: 0;
+      border-left: 1px solid #d1d5db;
+      border-right: 1px solid #d1d5db;
+      transition: background 0.2s;
+    }
+    .resizer:hover { background: #e5e7eb; }
+    .resizer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="40" viewBox="0 0 10 40"><g fill="%236b7280"><rect x="4" y="10" width="2" height="4"/><rect x="4" y="18" width="2" height="4"/><rect x="4" y="26" width="2" height="4"/></g></svg>') center/8px 32px no-repeat;
+    }
+    .reading-passage h4 { font-size: 24px; margin: 8px 0 16px; text-align: center; font-weight: 700; }
+    .reading-passage .kicker { text-align: center; color: var(--muted); margin-bottom: 20px; font-style: italic; }
+    .reading-passage p { margin: 0 0 1.2rem 0; text-align: justify; }
+    .questions .qgroup { margin-bottom: 40px; }
+    .question { margin: 16px 0 24px; padding: 14px; border: 1px solid transparent; border-radius: 8px; transition: background 0.2s; }
+    .question .stem { display: flex; gap: 12px; align-items: flex-start; }
+    .qnum { font-weight: 800; border: 2px solid #9ca3af; border-radius: 6px; padding: 3px 10px; min-width: 40px; text-align: center; background: #f3f4f6; }
+    .options { margin-top: 12px; display: grid; gap: 10px; }
+    .opt label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-size: 15px; }
+    .opt input[type="radio"] { transform: scale(1.2); accent-color: var(--accent); }
+    
+    /* Styles for Gap Fills */
+    .gapline { 
+      display: inline-block; 
+      min-width: 140px; 
+      padding: 3px 8px; 
+      border: none; 
+      border-bottom: 2px solid var(--ink); 
+      text-align: center; 
+      font-weight: 600; 
+      background: #f9fafb; 
+      border-radius: 4px 4px 0 0; 
+      color: var(--accent);
+    }
+    .summary-text { line-height: 2.2; text-align: justify; }
+
+    .question.correct { background: #dcfce7; border-color: var(--ok); }
+    .question.incorrect { background: #fee2e2; border-color: var(--bad); }
+    .footer {
+      position: fixed; inset: auto 0 0 0; height: 88px; background: #fff; border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 20px; padding: 12px 24px; z-index: 10; box-shadow: 0 -2px 4px rgba(0,0,0,0.05);
+    }
+    .pager { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chip { width: 36px; height: 36px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; font-weight: 600; cursor: pointer; display: grid; place-items: center; transition: all 0.2s; }
+    .chip.answered { background: #eff6ff; border-color: #bfdbfe; }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .deliver { margin-left: auto; min-width: 200px; padding: 12px 20px; border-radius: 8px; border: 1px solid #d1d5db; background: #f3f4f6; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+    .deliver:hover { background: #e5e7eb; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 50; }
+    .modal.show { display: flex; }
+    .card { background: #fff; border-radius: 12px; width: min(760px, 94vw); max-height: 86vh; overflow: auto; padding: 24px; box-shadow: 0 24px 64px rgba(0,0,0,.2); }
+    .summary { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin: 12px 0 20px; }
+    .result-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; }
+    .result-row.ok { background: #dcfce7; }
+    .result-row.ng { background: #fee2e2; }
+    .result-row .rnum { font-weight: 800; }
+    .close { margin-top: 12px; padding: 12px 20px; border: 0; background: var(--accent); color: #fff; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+    .close:hover { background: #2563eb; }
+    .highlight-toolbar {
+      position: fixed;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      padding: 8px;
+      display: none;
+      gap: 8px;
+      z-index: 1000;
+      user-select: none;
+      pointer-events: auto;
+    }
+    .highlight-toolbar button {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background 0.2s;
+    }
+    .highlight-toolbar .highlight-btn { background: var(--accent); color: #fff; }
+    .highlight-toolbar .highlight-btn:hover { background: #2563eb; }
+    .highlight-toolbar .remove-btn { background: var(--bad); color: #fff; }
+    .highlight-toolbar .remove-btn:hover { background: #dc2626; }
+    .highlight-toolbar .clear-all-btn { background: #f97316; color: #fff; }
+    .highlight-toolbar .clear-all-btn:hover { background: #ea580c; }
+    .highlight {
+      background: var(--highlight);
+      cursor: pointer;
+      padding: 1px 2px;
+      border-radius: 2px;
+      user-select: text;
+      transition: background 0.2s;
+    }
+    .highlight:hover {
+      background: #fde047;
+    }
+    .meta { color: var(--muted); font-size: 14px; text-align: center; margin-bottom: 14px; }
+    .goto { display: flex; align-items: center; gap: 8px; }
+    .goto input { width: 90px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+    a.tg { color: var(--accent); font-weight: 700; text-decoration: none; transition: text-decoration 0.2s; }
+    a.tg:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">Siroj_Notes</div>
+    <div class="test-info">
+      <div class="timer" id="timer">20:00</div>
+      <div class="timer-controls">
+        <button class="iconbtn" id="pause-btn" title="Pause/Resume">❚❚</button>
+        <button class="iconbtn" id="reset-btn" title="Reset timer">↺</button>
+      </div>
+      <div class="goto">
+        <span>Go to Q:</span>
+        <input type="number" id="goto-input" min="1" max="13" placeholder="1" />
+        <button class="iconbtn" id="goto-btn" title="Go">→</button>
+      </div>
+      <a class="tg" href="https://t.me/Siroj_notes" target="_blank" rel="noopener">Siroj_Notes</a>
+    </div>
+  </header>
+
+  <div class="main" id="main">
+    
+    <section class="panel reading-passage" id="passage">
+      <div class="meta">READING PASSAGE 1 • You should spend about 20 minutes on Questions 1–13.</div>
+      
+      <h4>Rubber</h4>
+      <p class="kicker">T and W Musgrove discuss the origins and early uses of rubber</p>
+
+      <p>The plants that produce rubber are spread right across the globe, and grow in many different habitats. One might think it likely, therefore, that humankind has known about rubber for thousands of years. Yet, unlike other crops of economic importance, rubber led a relatively anonymous life until the last 150 years or so. The Indians of South America appear to be the first people to have understood the properties of rubber, and the Aztecs of what is now Mexico were the first to be recorded using the substance; a wall painting dating back to the sixth century depicts a scene of a tributary offering of crude rubber. With the arrival of Columbus in the Americas and the resulting Spanish influx, further evidence starts to appear concerning the Native American use of rubber Antonio de Herrera y Tordesillas describes a ritual game played with a rubber ball at the court of the Aztec Emperor Montezuma II, and the Mayan and Toltec people are known to have taken part in similar activities Rubber was also used to make raincoats, shoes, jars, torches and musical instruments, all of which must have been made from the indigenous <em>Castilla elastica</em>, as the Para plant now favored for rubber cultivation does not grow in the Mexican region.</p>
+
+      <p>The first description of latex (liquid rubber) extraction is made by Juan de Torquemada, who noted that if a receptacle was not at hand the Native Americans would place the latex on their bodies to allow it to solidify. However, no real interest in rubber was shown by any European until Charles de la Condamine, a French mathematician, published an account of his journey to South America in 1735. The journey was undertaken on behalf of the Paris Academy of Sciences to measure an arc of the meridian line on the equator, but the journey home was to turn out to be more significant than the true purpose of the trip. Condamine explored Brazil and Peru and discovered how the local people used one single piece of coagulated latex to make boots. The boots were impervious to water and, when smoked, looked like real leather. In 1747 the first description of the rubber tree and latex tapping was made by a military engineer and amateur botanist, Francois Fresneau, who was posted to French Guiana, the publications of Condamine and Fresneau created considerable excitement among French scientists, and an attempt was made to discover a solvent that could turn the crude rubber into a substance for commercial exploitation.</p>
+
+      <p>In 1818 a British medical student named James Syme first used rubber to make waterproof cloth. Another early use of the substance was as an eraser of pencil marks, hence the name rubber. This was complemented by balloons, rubber bands, braces, boots for the army and other ideas that met with varying degrees of success. In 1820 Thomas Hancock, an English manufacturer of rubber goods such as driving belts, industrial rollers and rubber hoses, invented a machine he called the 'pickle', which chewed up waste strips for re-use. It was discovered that the masticated rubber was more malleable, while maintaining much of its elasticity. In Scotland at the same time Charles Mackintosh had discovered a way of using rubber as waterproofing material, by a process he patented in 1823. Hancock and Mackintosh joined forces in 1834, and three years later Hancock invented a machine for spreading rubber onto material.</p>
+
+      <p>Despite their beneficial qualities, such as waterproofing, rubber goods were still not particularly popular as they had some major flaws, including the fact that they dissolved malodorously. They also became pliant when warm and rigid when cold. Then in 1839 the American Charles Goodyear discovered that it was possible to stabilize rubber by mixing it with sulphur while exposing it to heat - a process he called vulcanization - and the full versatility of this extraordinary substance became apparent.</p>
+
+      <p>Rubber goods could now be manufactured which had all the beneficial qualities of the material, such as durability, elasticity and variability, but which were not sticky, soluble or governed by the vagaries of the weather. The economic potential of rubber was now clearly evident. It played an important role in the Industrial Revolution, being employed in the steam engines found in factories, mills, mines and railways. It made a triumphant entrance as a new and innovative material at the Great Exhibition of 1851, where shoes, airbeds, furniture and clothing made out of newly improved rubber were proudly displayed. One of the most important rubber inventions was made in 1888, when an Irishman called John Boyd Dunlop produced the first pneumatic tyre. Solid rubber tyres had been used for the previous 18 years, but Dunlop's new design, which he updated in 1890, immediately became popular. In 1895 Dunlop's tyres were first used in motor cars, and with the mass production of cars just over the horizon the rubber industry had never looked healthier. The import levels of rubber over the nineteenth century bear witness to its irrepressible rise. In 1830 Britain had imported just 211kg of crude rubber. This had risen to 10,000kg in 1857, and by 1874 levels were just under six times as much again.</p>
+
+      <div class="highlight-toolbar" id="highlight-toolbar">
+        <button class="highlight-btn" id="highlight-btn">Highlight</button>
+        <button class="remove-btn" id="remove-highlight-btn" style="display: none;">Remove This</button>
+        <button class="clear-all-btn" id="clear-all-btn">Clear All</button>
+      </div>
+    </section>
+
+    <div class="resizer" id="resizer" role="separator" aria-orientation="vertical" aria-label="Resize panels"></div>
+
+    <section class="panel questions" id="questions">
+      
+      <div class="qgroup" id="tf-block">
+        <p><strong>Questions 1–6</strong></p>
+        <p>Do the following statements agree with the information given in Reading Passage 1?</p>
+        <p>In boxes 1–6 on your answer sheet, write</p>
+        <p><strong>TRUE</strong> if the statement agrees with the information<br />
+           <strong>FALSE</strong> if the statement contradicts the information<br />
+           <strong>NOT GIVEN</strong> if there is no information on this</p>
+
+        <div class="question" id="qwrap-1">
+          <div class="stem"><span class="qnum">1</span><span>Rubber plants grow only in certain regions of the world.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q1" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q1" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q1" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+
+        <div class="question" id="qwrap-2">
+          <div class="stem"><span class="qnum">2</span><span>Rubber was extracted in Mexico as early as the sixth century.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q2" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q2" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q2" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+
+        <div class="question" id="qwrap-3">
+          <div class="stem"><span class="qnum">3</span><span>Rubber from the Castilla elastica plant is of poorer quality than that from the Para plant.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q3" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q3" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q3" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+
+        <div class="question" id="qwrap-4">
+          <div class="stem"><span class="qnum">4</span><span>A French mathematician inspired real interest in rubber amongst Europeans.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q4" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q4" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q4" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+
+        <div class="question" id="qwrap-5">
+          <div class="stem"><span class="qnum">5</span><span>The process of vulcanization was discovered by accident.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q5" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q5" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q5" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+
+        <div class="question" id="qwrap-6">
+          <div class="stem"><span class="qnum">6</span><span>Imports of crude rubber into Britain fell during the nineteenth century.</span></div>
+          <div class="options">
+            <div class="opt"><label><input type="radio" name="q6" value="TRUE" /> TRUE</label></div>
+            <div class="opt"><label><input type="radio" name="q6" value="FALSE" /> FALSE</label></div>
+            <div class="opt"><label><input type="radio" name="q6" value="NOT GIVEN" /> NOT GIVEN</label></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="qgroup" id="gap-block">
+        <p><strong>Questions 7–13</strong></p>
+        <p>Complete the notes below.</p>
+        <p>Choose <strong>NO MORE THAN THREE WORDS</strong> from the passage for each answer.</p>
+        <p>Write your answers in boxes 7–13 on your answer sheet.</p>
+        <br />
+        <h4 style="text-align: center; margin-bottom: 15px;">The Commercial Development of Rubber</h4>
+        
+        <div class="summary-text">
+          <p>
+            Early European travelers gave accounts of various rubber objects in use in Central and South America, and these accounts created interest in the commercial exploitation of rubber.
+          </p>
+          <p>
+            In 1818, <input class="gapline" id="q7" placeholder="7" /> was produced using rubber, and in 1820 a machine was invented for recycling <input class="gapline" id="q8" placeholder="8" /> of rubber. Over the next few years, other attempts were made to improve rubber, but some problems remained. For example, rubber products smelt bad when they were dissolved, and could turn either soft or <input class="gapline" id="q9" placeholder="9" /> depending on the temperature.
+          </p>
+          <p>
+            However, in 1839, a new process to <input class="gapline" id="q10" placeholder="10" /> the substance greatly increased its potential. For example, rubber was used in the creation of the <input class="gapline" id="q11" placeholder="11" /> industry during the industrial revolution. Then in 1888, the <input class="gapline" id="q12" placeholder="12" /> was developed, and a few years later, the <input class="gapline" id="q13" placeholder="13" /> of the motor car began.
+          </p>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <footer class="footer">
+    <div class="pager" id="pager"></div>
+    <div class="goto">
+      <span class="attempt" id="attempted">(0/13)</span>
+    </div>
+    <button class="deliver" id="submit-btn">Submit Test</button>
+  </footer>
+
+  <div class="modal" id="results-modal" aria-modal="true" role="dialog" aria-labelledby="res-title">
+    <div class="card">
+      <h2 id="res-title">Test Results</h2>
+      <div class="summary">
+        <p>Score: <strong><span id="final-score">0</span>/13</strong></p>
+        <p>Percentage: <strong><span id="final-percentage">0</span>%</strong></p>
+      </div>
+      <div id="results-details"></div>
+      <button class="close" id="close-modal">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // ===== Config =====
+    const TOTAL_QUESTIONS = 13;
+    const correctAnswers = {
+      1: 'FALSE',
+      2: 'TRUE',
+      3: 'NOT GIVEN',
+      4: 'TRUE',
+      5: 'NOT GIVEN',
+      6: 'FALSE',
+      7: 'waterproof cloth',
+      8: 'waste strips',
+      9: 'rigid',
+      10: 'stabilize',
+      11: 'steam engines',
+      12: 'pneumatic tyre', // British spelling per text
+      13: 'mass production'
+    };
+
+    // Variations allow for slight differences (e.g., American spelling or casing)
+    const alternativeAnswers = {
+      12: ['pneumatic tire', 'pneumatic tyre'],
+      11: ['steam engine', 'steam engines']
+    }
+
+    // ===== State =====
+    let isTimerRunning = true;
+    let timeRemaining = 20 * 60; // 20 mins for this passage
+    let current = 1;
+    const $ = (sel, ctx = document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+    // ===== Timer =====
+    function renderTimer() {
+      const m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+      const s = (timeRemaining % 60).toString().padStart(2, '0');
+      $('#timer').textContent = `${m}:${s}`;
+    }
+
+    function tick() {
+      if (isTimerRunning && timeRemaining > 0) {
+        timeRemaining--; renderTimer();
+        if (timeRemaining === 0) submit();
+      }
+    }
+    setInterval(tick, 1000);
+
+    // ===== Pager =====
+    function buildPager() {
+      const pager = $('#pager');
+      pager.innerHTML = '';
+      for (let i = 1; i <= TOTAL_QUESTIONS; i++) {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = i;
+        b.dataset.q = i;
+        b.addEventListener('click', () => goTo(i));
+        pager.appendChild(b);
+      }
+      syncPager();
+    }
+
+    function syncPager() {
+      $$('#pager .chip').forEach(btn => {
+        const q = Number(btn.dataset.q);
+        btn.classList.toggle('active', q === current);
+        const answered = isAnswered(q);
+        btn.classList.toggle('answered', answered);
+      });
+      $('#attempted').textContent = `(${countAnswered()}/${TOTAL_QUESTIONS})`;
+    }
+
+    function goTo(n) {
+      current = Math.min(Math.max(1, n), TOTAL_QUESTIONS);
+      const anchor = document.getElementById((current <= 6 ? `qwrap-${current}` : `q${current}`));
+      if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      syncPager();
+    }
+
+    // ===== Answers / storage =====
+    const KEY = 'ielts_rubber_v1';
+
+    function save() {
+      const data = {};
+      for (let i = 1; i <= 6; i++) {
+        const sel = $(`input[name="q${i}"]:checked`);
+        data[i] = sel ? sel.value : '';
+      }
+      for (let i = 7; i <= 13; i++) {
+        data[i] = $(`#q${i}`)?.value || '';
+      }
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function load() {
+      try {
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        for (let i = 1; i <= 6; i++) {
+          if (data[i]) {
+            const r = $(`input[name="q${i}"][value="${data[i]}"]`);
+            if (r) r.checked = true;
+          }
+        }
+        for (let i = 7; i <= 13; i++) {
+          const input = $(`#q${i}`);
+          if (data[i]) {
+            input.value = data[i];
+          }
+          updatePlaceholder(input);
+        }
+      } catch {}
+      syncPager();
+    }
+
+    function isAnswered(i) {
+      if (i <= 6) return !!$(`input[name="q${i}"]:checked`);
+      const v = $(`#q${i}`)?.value || '';
+      return v.trim() !== '';
+    }
+
+    function countAnswered() {
+      let c = 0; for (let i = 1; i <= TOTAL_QUESTIONS; i++) if (isAnswered(i)) c++; return c;
+    }
+
+    // ===== Submit / scoring =====
+    function norm(s) { return (s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+
+    function checkAnswer(qNum, userAns) {
+      const u = norm(userAns);
+      const c = norm(correctAnswers[qNum]);
+      
+      if (u === c) return true;
+
+      // Check alternatives if they exist
+      if (alternativeAnswers[qNum]) {
+        return alternativeAnswers[qNum].some(alt => norm(alt) === u);
+      }
+      return false;
+    }
+
+    function submit() {
+      let score = 0; const rows = [];
+      $$('.question').forEach(q => q.classList.remove('correct','incorrect'));
+      $$('.gapline').forEach(q => q.style.backgroundColor = '#f9fafb'); // Reset inputs
+
+      // Check TFNG (1-6)
+      for (let i = 1; i <= 6; i++) {
+        const picked = $(`input[name="q${i}"]:checked`);
+        const ans = picked ? picked.value : '';
+        const ok = ans === correctAnswers[i];
+        if (ok) score++;
+        
+        const wrap = document.getElementById(`qwrap-${i}`);
+        wrap.classList.add(ok ? 'correct' : 'incorrect');
+        rows.push({ n: i, user: ans || 'Not answered', corr: correctAnswers[i], ok });
+      }
+
+      // Check Gap Fills (7-13)
+      for (let i = 7; i <= 13; i++) {
+        const input = $(`#q${i}`);
+        const user = input.value || '';
+        const ok = checkAnswer(i, user);
+        
+        if (ok) {
+          score++;
+          input.style.backgroundColor = '#dcfce7'; // Green bg
+        } else {
+          input.style.backgroundColor = '#fee2e2'; // Red bg
+        }
+        
+        rows.push({ n: i, user: user || 'Not answered', corr: correctAnswers[i], ok });
+      }
+
+      $('#final-score').textContent = score;
+      $('#final-percentage').textContent = Math.round((score / TOTAL_QUESTIONS) * 100);
+
+      const details = rows.sort((a, b) => a.n - b.n).map(r => `
+        <div class="result-row ${r.ok ? 'ok' : 'ng'}">
+          <div class="rnum">Q${r.n}</div>
+          <div>Your answer: <strong>"${r.user}"</strong></div>
+          <div>Correct: <strong>${r.corr}</strong></div>
+        </div>`).join('');
+
+      $('#results-details').innerHTML = details;
+      $('#results-modal').classList.add('show');
+      
+      save();
+      syncPager();
+    }
+
+    // ===== Highlighting System =====
+    let currentSelection = null;
+    let selectedHighlight = null;
+    let selectionTimeout = null;
+    const toolbar = document.getElementById('highlight-toolbar');
+    const highlightBtn = document.getElementById('highlight-btn');
+    const removeBtn = document.getElementById('remove-highlight-btn');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+
+    toolbar.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (toolbar.contains(e.target) || e.target.classList.contains('highlight')) {
+        return;
+      }
+      const passageArea = document.getElementById('passage');
+      const questionsArea = document.getElementById('questions');
+      if (!passageArea.contains(e.target) && !questionsArea.contains(e.target)) {
+        hideToolbar();
+      }
+    });
+
+    document.addEventListener('mouseup', (e) => {
+      if (selectionTimeout) {
+        clearTimeout(selectionTimeout);
+      }
+      if (e.target.classList.contains('highlight')) {
+        selectedHighlight = e.target;
+        showToolbarForHighlight(e);
+        return;
+      }
+      selectionTimeout = setTimeout(() => {
+        checkSelection(e);
+      }, 100);
+    });
+
+    function checkSelection(event) {
+      const selection = window.getSelection();
+      if (selection.rangeCount === 0 || selection.toString().trim().length === 0) {
+        hideToolbar();
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const container = range.commonAncestorContainer;
+      
+      const passageArea = document.getElementById('passage');
+      const questionsArea = document.getElementById('questions');
+      
+      if (passageArea.contains(container) || questionsArea.contains(container)) {
+        currentSelection = range.cloneRange();
+        showToolbarForSelection(selection);
+      } else {
+        hideToolbar();
+      }
+    }
+
+    function showToolbarForSelection(selection) {
+      const range = selection.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+      toolbar.style.display = 'flex';
+      toolbar.style.position = 'fixed';
+      toolbar.style.top = (rect.top - 50) + 'px';
+      toolbar.style.left = (rect.left + rect.width / 2 - 75) + 'px';
+      highlightBtn.style.display = 'inline-block';
+      removeBtn.style.display = 'none';
+    }
+
+    function showToolbarForHighlight(event) {
+      const rect = event.target.getBoundingClientRect();
+      toolbar.style.display = 'flex';
+      toolbar.style.position = 'fixed';
+      toolbar.style.top = (rect.top - 50) + 'px';
+      toolbar.style.left = (rect.left + rect.width / 2 - 75) + 'px';
+      highlightBtn.style.display = 'none';
+      removeBtn.style.display = 'inline-block';
+    }
+
+    function hideToolbar() {
+      toolbar.style.display = 'none';
+      currentSelection = null;
+      selectedHighlight = null;
+      if (selectionTimeout) {
+        clearTimeout(selectionTimeout);
+        selectionTimeout = null;
+      }
+    }
+
+    highlightBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!currentSelection) return;
+
+      try {
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(currentSelection);
+        
+        const span = document.createElement('span');
+        span.className = 'highlight';
+        span.title = 'Click to remove highlight';
+        span.addEventListener('click', (clickEvent) => {
+          clickEvent.stopPropagation();
+          selectedHighlight = span;
+          showToolbarForHighlight(clickEvent);
+        });
+
+        const contents = currentSelection.extractContents();
+        span.appendChild(contents);
+        currentSelection.insertNode(span);
+
+        hideToolbar();
+        selection.removeAllRanges();
+      } catch (error) {
+        console.error('Error creating highlight:', error);
+        hideToolbar();
+      }
+    });
+
+    removeBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!selectedHighlight) return;
+      
+      const parent = selectedHighlight.parentNode;
+      while (selectedHighlight.firstChild) {
+        parent.insertBefore(selectedHighlight.firstChild, selectedHighlight);
+      }
+      parent.removeChild(selectedHighlight);
+      parent.normalize();
+      
+      hideToolbar();
+    });
+
+    clearAllBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const highlights = document.querySelectorAll('.highlight');
+      highlights.forEach(highlight => {
+        const parent = highlight.parentNode;
+        while (highlight.firstChild) {
+          parent.insertBefore(highlight.firstChild, highlight);
+        }
+        parent.removeChild(highlight);
+        parent.normalize();
+      });
+      hideToolbar();
+    });
+
+    // ===== Resizer =====
+    (function initResizer() {
+      const resizer = document.getElementById('resizer');
+      const leftPanel = document.getElementById('passage');
+      const rightPanel = document.getElementById('questions');
+      const main = document.getElementById('main');
+      let isResizing = false;
+
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'col-resize';
+        e.preventDefault();
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const mainRect = main.getBoundingClientRect();
+        const resizerWidth = 12;
+        const totalWidth = mainRect.width - resizerWidth;
+        const mouseX = e.clientX - mainRect.left;
+        
+        let leftPercent = (mouseX / totalWidth) * 100;
+        let rightPercent = 100 - leftPercent;
+
+        if (leftPercent < 25) {
+          leftPercent = 25;
+          rightPercent = 75;
+        } else if (rightPercent < 25) {
+          rightPercent = 25;
+          leftPercent = 75;
+        }
+
+        leftPanel.style.flex = `0 0 ${leftPercent}%`;
+        rightPanel.style.flex = `0 0 ${rightPercent}%`;
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          document.body.style.userSelect = '';
+          document.body.style.cursor = '';
+        }
+      });
+      
+      // Default Split
+      leftPanel.style.flex = '0 0 50%';
+      rightPanel.style.flex = '0 0 50%';
+    })();
+
+    // ===== Events =====
+    $('#pause-btn').addEventListener('click', () => { isTimerRunning = !isTimerRunning; });
+    $('#reset-btn').addEventListener('click', () => {
+      if (confirm('Reset the 20:00 timer?')) { timeRemaining = 20 * 60; isTimerRunning = true; renderTimer(); }
+    });
+    
+    $('#goto-btn').addEventListener('click', () => { const n = Number($('#goto-input').value); if (n) goTo(n); });
+    $('#goto-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') { const n = Number(e.target.value); if (n) goTo(n); } });
+
+    $$('input[type="radio"]').forEach(r => r.addEventListener('change', () => { save(); syncPager(); }));
+
+    $$('.gapline').forEach(inp => {
+      inp.addEventListener('input', () => {
+        save();
+        syncPager();
+        updatePlaceholder(inp);
+      });
+      inp.addEventListener('focus', () => updatePlaceholder(inp));
+      inp.addEventListener('blur', () => updatePlaceholder(inp));
+      updatePlaceholder(inp);
+    });
+
+    function updatePlaceholder(input) {
+      const questionNum = input.id.replace('q', '');
+      if (input.value.trim() === '') {
+        input.placeholder = questionNum;
+      } else {
+        input.placeholder = '';
+      }
+    }
+
+    $('#submit-btn').addEventListener('click', submit);
+    $('#close-modal').addEventListener('click', () => $('#results-modal').classList.remove('show'));
+
+    // Boot
+    renderTimer(); buildPager(); load(); goTo(1);
+  </script>
+</body>
+</html>
